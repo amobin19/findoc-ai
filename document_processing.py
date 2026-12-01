@@ -1,4 +1,5 @@
 import re
+import pymupdf
 
 def search_document(text, keyword):
     lines = text.splitlines()
@@ -39,3 +40,20 @@ def sentence_extract(text, max_sentences):
     sentences = split_text(text)
 
     return " ".join(sentences[:max_sentences])
+
+def extract_pdf_text(uploaded_file):
+    pdf_document = pymupdf.open(
+        stream=uploaded_file,
+        filetype="pdf"
+    )
+
+    extracted_text = ""
+
+    for page in pdf_document:
+        extracted_text += page.get_text()
+
+    page_count = len(pdf_document)
+
+    pdf_document.close()
+
+    return extracted_text, page_count

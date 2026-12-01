@@ -1,6 +1,5 @@
 import streamlit as st
-import pymupdf
-from document_processing import search_document,sentence_extract
+from document_processing import search_document, sentence_extract, extract_pdf_text
 
 # Configure the application
 st.set_page_config(
@@ -23,23 +22,16 @@ uploaded_file = st.file_uploader(
 )
 
 if uploaded_file is not None:
+    extracted_text, page_count = extract_pdf_text(uploaded_file.getvalue())
+
+    # Display upload information
     st.success("PDF uploaded successfully!")
     st.write("Filename:", uploaded_file.name)
     st.write("File size:", uploaded_file.size, "bytes")
 
+
+    # Keyword search
     keyword = st.text_input("Keyword: ")
-
-    # Open the uploaded PDF
-    pdf_document = pymupdf.open(
-        stream=uploaded_file.getvalue(),
-        filetype="pdf"
-    )
-
-    # Extract text from every page
-    extracted_text = ""
-
-    for page in pdf_document:
-        extracted_text += page.get_text()
 
     if keyword:
         results = search_document(extracted_text, keyword)
@@ -52,15 +44,13 @@ if uploaded_file is not None:
     
     # Display extraction results
     st.subheader("Document Analysis")
-    st.write("Total pages:", len(pdf_document))
+    st.write("Total pages:", page_count)
     st.write("Characters extracted:", len(extracted_text))
 
-    # Display the summary of the text
-    summary = st.number_input("How many sentences would you like exctracted? ",min_value=0,value=0,step=1)
-    st.write(sentence_extract(extracted_text,summary))
+    # Display extracted sentences
+    num_sentences = st.number_input("How many sentences would you like extracted? ",min_value=0,value=0,step=1)
+    st.write(sentence_extract(extracted_text,num_sentences))
 
-    # Preveiw extracted text
+    # Preview extracted text
     with st.expander("View extracted PDF text"):
         st.text(extracted_text[:5000])
-
-    pdf_document.close()
